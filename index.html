@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Status Window</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#010516">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="System">
@@ -43,9 +43,9 @@
 <script>try{ if(localStorage.getItem('appTheme')==='light'){ document.documentElement.setAttribute('data-theme','light'); } }catch(e){}</script>
 <style>
   :root{
-    --bg:#000000; --gold:#00aaff; --gold-light:#7fdcff; --gold-dim:#073a55;
-    --cream:#ffffff; --muted:#5f9fc4; --rare:#4fd1c5; --heroic:#b98cf0; --legendary:#ffd76a;
-    --panel:rgba(0,10,22,.6); --accent-rgb:0,170,255;
+    --bg:#010516; --gold:#41c1ff; --gold-light:#b9fffa; --gold-dim:#0d3862;
+    --cream:#e6f7ff; --muted:#4595bd; --rare:#4fd1c5; --heroic:#b98cf0; --legendary:#ffd76a;
+    --panel:rgba(2,36,71,.55); --accent-rgb:65,193,255;
     padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   }
   :root[data-theme="light"]{
@@ -58,8 +58,8 @@
     margin:0;min-height:100%;font-family:'Rajdhani',sans-serif;color:var(--cream);
     background-color:var(--bg);
     background-image:
-      radial-gradient(ellipse at 25% 15%, rgba(0,90,180,.20), transparent 55%),
-      radial-gradient(ellipse at 85% 75%, rgba(0,60,150,.18), transparent 50%),
+      radial-gradient(ellipse at 25% 15%, rgba(13,56,98,.55), transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(37,131,229,.16), transparent 50%),
       radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent),
       radial-gradient(1px 1px at 68% 8%, #fff, transparent),
       radial-gradient(1.2px 1.2px at 42% 60%, #fff, transparent),
@@ -145,9 +145,10 @@
     font-family:'Orbitron',sans-serif;letter-spacing:.1em;font-size:.76rem;cursor:pointer;
     clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);}
   .generate-btn:hover{background:rgba(var(--accent-rgb),.14);}
-  .bottom-action{position:relative;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin-top:24px;}
-  .bottom-action .tree-btn{padding:10px 12px;font-size:.58rem;}
-  .bottom-action .generate-btn{width:auto;padding:12px 16px;}
+  .bottom-action{position:relative;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px;}
+  .bottom-action.row2{margin-top:10px;}
+  .bottom-action .generate-btn{flex:1;min-width:0;max-width:220px;padding:12px 10px;}
+  .bottom-action.row2 .generate-btn{max-width:160px;}
   .mini-fab{width:32px;height:32px;border-radius:50%;flex-shrink:0;
     border:1px solid var(--gold);background:transparent;color:var(--gold-light);font-size:1.1rem;cursor:pointer;
     box-shadow:0 0 10px rgba(var(--accent-rgb),.4);}
@@ -328,6 +329,11 @@
     border-radius:50%;border:1px solid var(--gold);background:var(--panel);color:var(--gold-light);
     font-size:1rem;cursor:pointer;box-shadow:0 0 14px rgba(var(--accent-rgb),.4);
     display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;}
+  .music-toggle{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:16px;z-index:20;width:38px;height:38px;
+    border-radius:50%;border:1px solid var(--gold-dim);background:var(--panel);color:var(--muted);
+    font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;transition:box-shadow .2s,color .2s,border-color .2s;}
+  .music-toggle.on{border-color:var(--gold);color:var(--gold-light);box-shadow:0 0 14px rgba(var(--accent-rgb),.4);}
   .notif-list{display:flex;flex-direction:column;gap:16px;}
   .notif-item{border-bottom:1px solid var(--gold-dim);padding-bottom:14px;}
   .notif-item b{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.05em;color:var(--gold-light);}
@@ -413,6 +419,98 @@
     font-size:.58rem;letter-spacing:.06em;cursor:pointer;}
   .wipe-cancel{border:1px solid #8a5a63;color:#ffdfe6;}
   .wipe-confirm{border:1px solid #ff1133;color:#fff;background:rgba(255,0,51,.25)!important;}
+
+/* ===== HUD layout layer: one persistent console frame, windows swap inside it ===== */
+:root{--screen-base:#010a1b;--screen-fx:linear-gradient(32deg,transparent 46%,rgba(65,193,255,.07) 46%,rgba(65,193,255,.015)),repeating-linear-gradient(0deg,rgba(65,193,255,.05) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,rgba(65,193,255,.035) 0 1px,transparent 1px 40px),radial-gradient(ellipse at 50% 40%,#073a65,#022447 58%,#010a1b)}
+:root[data-theme="light"]{--screen-base:radial-gradient(ellipse at 30% 25%,rgba(255,205,120,.55),transparent 62%),radial-gradient(ellipse at 75% 70%,rgba(255,180,90,.45),transparent 58%),#4a3417;--screen-fx:linear-gradient(transparent,transparent)}
+.scene{--c:18px;--nw:64px;--nd:11px;
+  --shape:polygon(var(--c) 0,calc(50% - var(--nw) - 24px) 0,calc(50% - var(--nw)) var(--nd),calc(50% + var(--nw)) var(--nd),calc(50% + var(--nw) + 24px) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,calc(50% + var(--nw) + 24px) 100%,calc(50% + var(--nw)) calc(100% - var(--nd)),calc(50% - var(--nw)) calc(100% - var(--nd)),calc(50% - var(--nw) - 24px) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+  position:fixed;inset:calc(env(safe-area-inset-top,0px) + 6px) 6px calc(env(safe-area-inset-bottom,0px) + 6px);
+  width:auto;max-width:1400px;max-height:840px;margin:auto;display:block;isolation:isolate;
+  box-shadow:0 0 64px rgba(var(--accent-rgb),.22);}
+.scene::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--shape);
+  background:linear-gradient(180deg,var(--gold-light),var(--gold) 14%,var(--gold) 86%,var(--gold-light));}
+.scene::after{content:'';position:absolute;inset:4px;z-index:-1;clip-path:var(--shape);
+  background:var(--screen-fx),linear-gradient(var(--panel),var(--panel)),var(--screen-base);
+  box-shadow:inset 0 0 60px rgba(var(--accent-rgb),.14);}
+.scene:has(#page-penalty.active){--gold:#ff0033;--gold-light:#ffb3c0;--gold-dim:#4d0010;--accent-rgb:255,0,51;--panel:rgba(20,0,4,.75);
+  --screen-fx:linear-gradient(transparent,transparent);--screen-base:#1a0002;animation:pulseAlert 1.4s ease-in-out infinite;}
+.hud-deco{position:absolute;pointer-events:none;z-index:2;left:50%;transform:translateX(-50%)}
+.hud-deco.a{top:15px;width:calc(var(--nw)*2);height:3px;background:linear-gradient(90deg,transparent,var(--gold-light) 25%,var(--gold-light) 75%,transparent);box-shadow:0 8px 24px 3px rgba(var(--accent-rgb),.5)}
+.hud-deco.b{bottom:23px;width:calc(var(--nw)*2.4);height:4px;opacity:.85;background:repeating-linear-gradient(90deg,var(--gold-light) 0 7px,transparent 7px 13px)}
+.side-bar{display:none!important}
+.card::before{display:none}
+.scene .card,#page-tree.card,#page-status.card{position:absolute;inset:0;z-index:1;width:auto;max-height:none;padding:36px 18px 62px;
+  background:none;backdrop-filter:none;border:0;outline:0;box-shadow:none;clip-path:none;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;}
+.notif-bell,.music-toggle{position:absolute;top:auto;bottom:14px;z-index:3;width:36px;height:36px}
+.music-toggle{left:32px}.notif-bell{right:32px}
+.wipe-btn{top:12px;left:30px}.edit-btn,.theme-toggle{top:12px;right:30px}
+.title::after{content:'';display:block;width:120px;height:2px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.scene .theme-blue{background:none;backdrop-filter:none;border:0;box-shadow:none;clip-path:none;padding:0}
+.quest-header{padding-bottom:12px;border-bottom:1px solid var(--gold-dim)}
+.quest-title-box{border:0;padding:0;text-align:left;font-size:1rem;letter-spacing:.28em}
+.scene #page-penalty.theme-penalty{background:none;box-shadow:none;animation:none}
+
+/* ===== LANDSCAPE (laptop / desktop): multi-pane windows ===== */
+@media (min-width:821px) and (min-aspect-ratio:11/10){
+  .scene{--c:30px;--nw:150px;--nd:16px;inset:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .scene .card,#page-tree.card,#page-status.card{padding:46px 60px 64px}
+  .wipe-btn{top:16px;left:44px}.edit-btn,.theme-toggle{top:16px;right:44px}
+  .music-toggle{left:44px}.notif-bell{right:44px}
+  .quest-header{column-span:all}
+
+  /* two-pane windows: left = inputs / info, right = lists / results */
+  :is(#page-quest,#page-quest-create,#page-routine,#page-stat-wealth,#page-stat-skills,#page-stat-knowledge,#page-notif,#page-tree) .theme-blue{display:grid;grid-auto-flow:row dense;gap:10px 52px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto repeat(7,min-content) 1fr;align-items:start}
+  :is(#page-quest,#page-quest-create,#page-routine,#page-stat-wealth,#page-stat-skills,#page-stat-knowledge,#page-notif,#page-tree) .theme-blue>*{grid-column:1}
+  :is(#page-quest,#page-quest-create,#page-routine,#page-stat-wealth,#page-stat-skills,#page-stat-knowledge,#page-notif,#page-tree) .theme-blue>.quest-header{grid-column:1/-1;grid-row:1}
+  #page-quest .goal-title,#page-quest-create .stats-heading,#page-routine .stats-heading,#page-routine .field,#page-routine .stat-grid,#page-routine .boss-toggle,#page-routine .generate-btn{grid-column:2}
+  #page-quest .quest-list,#page-quest-create .manage-list{grid-column:2;grid-row:3/-1}
+  #page-routine #routine-list{grid-column:1;grid-row:3/-1}
+  [id^="page-stat-"] .manage-list,#page-notif .notif-list{grid-column:2;grid-row:2/-1}
+  #page-tree .theme-blue{grid-template-columns:minmax(0,1fr)}
+  #page-tree .theme-blue:has(.wt-info.open){grid-template-columns:minmax(0,1fr) 250px}
+  #page-tree .wt-viewport{width:min(100%,calc((100vh - 270px)*16/9));margin-inline:auto}
+  #page-tree .wt-info{grid-column:2;grid-row:2;margin:0}
+
+  /* streak + recap: two balanced columns, right column starts at the year/month nav */
+  #page-streak .theme-blue,#page-recap .theme-blue{display:block;column-count:2;column-gap:56px}
+  #page-streak .theme-blue>*,#page-recap .theme-blue>*{break-inside:avoid}
+  #page-streak .year-nav-row,#page-recap .year-nav-row{break-before:column;margin-top:0}
+  .heatmap{grid-auto-columns:8px}.yh-cell{width:8px;height:8px}
+
+  /* instructions: three-column reference sheet */
+  #page-help .notif-list{display:block;columns:3 240px;column-gap:40px}
+  #page-help .notif-item{break-inside:avoid;margin-bottom:16px}
+
+  /* create status: intro | fields | fields */
+  #page-setup.active{display:grid;grid-auto-flow:row dense;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-content:center}
+  #page-setup .title{grid-column:1;grid-row:1/3;text-align:left;align-self:end;font-size:2rem;margin:0}
+  #page-setup .title::after{margin-left:0}
+  #page-setup .field{margin:0}
+  #page-setup .field:nth-of-type(odd){grid-column:2}
+  #page-setup .field:nth-of-type(even){grid-column:3}
+  #page-setup .stats-heading{grid-column:1;grid-row:3;text-align:left;margin:0!important}
+  #page-setup .generate-btn{grid-column:2/4;grid-row:3;align-self:end}
+
+  /* status: identity | pentagon | allocation + navigation */
+  #page-status.active{display:grid;grid-auto-flow:row dense;grid-template-columns:minmax(220px,.85fr) minmax(280px,1.25fr) minmax(230px,.9fr);column-gap:40px;row-gap:0;align-content:start}
+  #page-status .title{grid-column:1/-1}
+  #page-status .dash-grid,#page-status .dash-left{display:contents}
+  #page-status .row,#page-status .points-row{grid-column:1}
+  #page-status .dash-right{grid-column:2;grid-row:2/8;align-self:center}
+  #page-status .stat-rows{grid-column:3;grid-row:2/7}
+  #page-status .bottom-action{grid-column:3;grid-row:7;margin-top:14px}
+  #page-status .bottom-action.row2{grid-row:8;margin-top:8px}
+  #page-status .bottom-action .generate-btn{max-width:none}
+
+  /* penalty: message | countdown */
+  #page-penalty.active{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-content:center}
+  #page-penalty .title{grid-column:1;grid-row:1;margin:0 0 8px}
+  #page-penalty .penalty-warning{grid-column:1;grid-row:2;margin:0}
+  #page-penalty .countdown{grid-column:2;grid-row:1;margin:0 0 20px;align-self:end}
+  #page-penalty .generate-btn{grid-column:2;grid-row:2;align-self:start}
+}
 </style>
 </head>
 <body>
@@ -439,9 +537,11 @@
     <div class="splash-text">WELCOME</div>
   </div>
 
-  <button class="notif-bell" onclick="openNotif()" aria-label="Notifications">!</button>
 
   <div class="scene">
+    <i class="hud-deco a"></i><i class="hud-deco b"></i>
+  <button class="notif-bell" onclick="openNotif()" aria-label="Notifications">!</button>
+  <button class="music-toggle on" id="music-toggle" onclick="toggleBgMusic()" aria-label="Toggle music">♪</button>
     <div class="side-bar left"></div>
     <div class="side-bar right"></div>
 
@@ -478,13 +578,13 @@
           <div class="radar-wrap"><svg id="radar" viewBox="0 0 320 320"></svg></div>
         </div>
       </div>
-      <div class="growth-block">
-        <button class="help-link" onclick="showPage('routine')">Routine ›</button>
-      </div>
       <div class="bottom-action">
         <button class="generate-btn" onclick="showPage('quest')">Daily quest</button>
-        <button class="generate-btn tree-btn" onclick="showPage('tree')">Tree</button>
         <button class="mini-fab" onclick="showPage('quest-create')" aria-label="Create quest">+</button>
+      </div>
+      <div class="bottom-action row2">
+        <button class="generate-btn" onclick="showPage('tree')">Tree</button>
+        <button class="generate-btn" onclick="showPage('routine')">Routine</button>
       </div>
     </section>
 
@@ -661,7 +761,7 @@
           <div class="notif-item"><b>Rank badge</b><p>Get all 5 stats to 100 to rank up (E → SSS). Each rank-up clears the pentagon back to 0 so you can climb toward the next one — until SSS, which stays maxed for good. SS and above glow crimson, and a brief congratulations appears each time you rank up.</p></div>
           <div class="notif-item"><b>Wealth / Skills / Knowledge</b><p>Tap those names on the pentagon to open a log where you can add or delete your own entries. Adding one earns a point too.</p></div>
           <div class="notif-item"><b>Daily quest</b><p>Your checklist for the day. Tap a box to mark it complete and earn a point.</p></div>
-          <div class="notif-item"><b>Routine</b><p>Open it from "Routine ›" on Status. Set different tasks for each day of the week, tick them off as you go — they reset automatically the next time that day comes around.</p></div>
+          <div class="notif-item"><b>Routine</b><p>Open it from Status. Set different tasks for each day of the week — name, target, unit, category and an optional crimson Boss Task, same as Daily Quest. A pentagon-name category feeds that stat directly (and logs it for Wealth/Skills/Knowledge); otherwise it earns a point. Tasks reset automatically the next time that day comes around.</p></div>
           <div class="notif-item"><b>+ (new quest)</b><p>Create your own quests: set a target, category, and optionally a crimson Boss Quest. Name the category after a pentagon stat (Strength, Wealth, Skills, Knowledge, or Agility) and completing it feeds that stat directly instead of the general point pool — for Wealth, Skills or Knowledge it also adds an entry to that stat's log.</p></div>
           <div class="notif-item"><b>Running &amp; Agility</b><p>Any quest with "run" or "jog" in its name automatically feeds Agility and the running chart — multiple running quests on the same day add together.</p></div>
           <div class="notif-item"><b>Growth Tree</b><p>A visual tree with clickable regions — tap a branch, trunk, or the roots for details.</p></div>
@@ -669,7 +769,8 @@
           <div class="notif-item"><b>Fail Daily Quest</b><p>Simulates missing your quests and triggers the penalty countdown.</p></div>
           <div class="notif-item"><b>Export / Import</b><p>Save your data as a file on the Streak page, or load it back in later.</p></div>
           <div class="notif-item"><b>Monthly Recap &amp; Total Stats</b><p>Tap STRENGTH on the pentagon. A line chart of your combined stat total (last 14 days, drops to zero after each rank-up), plus quests done, days fully completed, distance run, points earned and your streaks for any month — use ‹ › to browse.</p></div>
-          <div class="notif-item"><b>Sounds</b><p>Soft sound effects play on taps, quest completion, rank-ups, penalties and glitches. Lower your device volume to mute them.</p></div>
+          <div class="notif-item"><b>Sounds</b><p>Distinct tones play for taps, point spends, quest and routine completion, boss-mode toggles, theme switches, rank-ups, a finished day, penalties, glitches and tree taps.</p></div>
+          <div class="notif-item"><b>Music</b><p>The note icon, top-left, toggles a soft ambient background loop on or off. Your choice is remembered next time.</p></div>
           <div class="notif-item"><b>Erase data</b><p>The trash icon at the top-left of Create Status wipes everything (all profiles) after a warning. It cannot be undone.</p></div>
           <div class="notif-item"><b>Install as an app</b><p>When this page is hosted on https or localhost, your browser shows an Install button. Installed, it appears as &quot;System&quot; with a dark icon.</p></div>
           <div class="notif-item"><b>Name + Age</b><p>These work like a login. Change either one to start a fresh character, or re-enter an old name and age to restore that profile.</p></div>
@@ -786,17 +887,73 @@
       osc.frequency.setValueAtTime(freq, t0);
       if(endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(vol || 0.09, t0 + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g); g.connect(ctx.destination);
       osc.start(t0); osc.stop(t0 + dur + 0.03);
     }catch(e){}
   }
-  function sfxClick(){ sfxTone(880, 0.05, 'sine', 0.035, 0, 620); }
-  function sfxComplete(){ sfxTone(660, 0.14, 'sine', 0.05, 0); sfxTone(990, 0.22, 'sine', 0.045, 0.09); }
-  function sfxRankUp(){ [523, 659, 784, 1047].forEach((f,i)=>sfxTone(f, 0.28, 'triangle', 0.06, i*0.11)); }
-  function sfxGlitch(){ for(let i=0;i<4;i++) sfxTone(260 - i*30, 0.09, 'sawtooth', 0.035, i*0.06, 70); }
-  function sfxPenalty(){ sfxTone(140, 0.35, 'square', 0.04, 0, 90); sfxTone(140, 0.35, 'square', 0.04, 0.42, 90); }
+  function sfxClick(){ sfxTone(880, 0.05, 'sine', 0.065, 0, 620); }
+  function sfxComplete(){ sfxTone(660, 0.14, 'sine', 0.095, 0); sfxTone(990, 0.22, 'sine', 0.085, 0.09); }
+  function sfxRankUp(){ [523, 659, 784, 1047].forEach((f,i)=>sfxTone(f, 0.28, 'triangle', 0.11, i*0.11)); }
+  function sfxGlitch(){ for(let i=0;i<4;i++) sfxTone(260 - i*30, 0.09, 'sawtooth', 0.065, i*0.06, 70); }
+  function sfxPenalty(){ sfxTone(140, 0.35, 'square', 0.075, 0, 90); sfxTone(140, 0.35, 'square', 0.075, 0.42, 90); }
+  function sfxPoint(){ sfxTone(740, 0.07, 'sine', 0.07, 0, 980); }
+  function sfxBossOn(){ sfxTone(220, 0.12, 'sawtooth', 0.09, 0, 330); sfxTone(165, 0.1, 'square', 0.06, 0.06); }
+  function sfxTheme(){ sfxTone(440, 0.4, 'sine', 0.08, 0, 880); }
+  function sfxDayComplete(){ sfxTone(659, 0.18, 'sine', 0.09, 0); sfxTone(880, 0.22, 'sine', 0.08, 0.1); }
+  function sfxTreeTap(){ sfxTone(392, 0.22, 'sine', 0.08, 0, 523); }
+
+  // ---- background music: synthesized ambient drone (swap for a real track later by changing this function) ----
+  let bgMusicOn = true, bgMusicStarted = false, bgMusicCtx = null, bgMusicGain = null;
+  function bgMusicInit(){
+    if(bgMusicStarted) return;
+    bgMusicStarted = true;
+    try{
+      const ctx = sfxGet(); if(!ctx) return;
+      bgMusicCtx = ctx;
+      bgMusicGain = ctx.createGain();
+      bgMusicGain.gain.value = 0.0001;
+      bgMusicGain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 3);
+      bgMusicGain.connect(ctx.destination);
+
+      const d1 = ctx.createOscillator(), d2 = ctx.createOscillator();
+      d1.type = 'sine'; d2.type = 'sine';
+      d1.frequency.value = 110; d2.frequency.value = 110.6;
+      const droneGain = ctx.createGain(); droneGain.gain.value = 0.55;
+      d1.connect(droneGain); d2.connect(droneGain); droneGain.connect(bgMusicGain);
+
+      const pad = ctx.createOscillator();
+      pad.type = 'triangle'; pad.frequency.value = 330;
+      const padGain = ctx.createGain(); padGain.gain.value = 0.22;
+      pad.connect(padGain); padGain.connect(bgMusicGain);
+
+      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.08;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.16;
+      lfo.connect(lfoGain); lfoGain.connect(padGain.gain);
+
+      const shimmer = ctx.createOscillator();
+      shimmer.type = 'sine'; shimmer.frequency.value = 660;
+      const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1200;
+      const shimmerGain = ctx.createGain(); shimmerGain.gain.value = 0.05;
+      shimmer.connect(filt); filt.connect(shimmerGain); shimmerGain.connect(bgMusicGain);
+
+      [d1,d2,pad,lfo,shimmer].forEach(o=>o.start());
+    }catch(e){}
+  }
+  function bgMusicSetOn(on){
+    bgMusicOn = on;
+    if(on){
+      bgMusicInit();
+      if(bgMusicGain) bgMusicGain.gain.setTargetAtTime(0.045, bgMusicCtx.currentTime, 0.8);
+    } else if(bgMusicGain){
+      bgMusicGain.gain.setTargetAtTime(0.0001, bgMusicCtx.currentTime, 0.5);
+    }
+    const btn = document.getElementById('music-toggle');
+    if(btn) btn.classList.toggle('on', on);
+    lsSet('bgMusic', on ? '1' : '0');
+  }
+  function toggleBgMusic(){ bgMusicSetOn(!bgMusicOn); sfxClick(); }
   let rankupTimer = null;
   function showRankUp(rankLabel){
     const toast = document.getElementById('rankup-toast');
@@ -864,6 +1021,7 @@
   }
   function toggleBossDraft(){
     newQuestBoss = !newQuestBoss;
+    newQuestBoss ? sfxBossOn() : sfxClick();
     document.getElementById('nq-boss').classList.toggle('active', newQuestBoss);
   }
   function removeQuest(i){
@@ -918,6 +1076,7 @@
   }
   function toggleRoutineBossDraft(){
     newRoutineBoss = !newRoutineBoss;
+    newRoutineBoss ? sfxBossOn() : sfxClick();
     document.getElementById('rt-boss').classList.toggle('active', newRoutineBoss);
   }
   function addRoutineItem(){
@@ -1071,6 +1230,7 @@
   function addPoint(i){
     if(pointPool<=0 || stats[i].value>=MAXV) return;
     stats[i].value++; pointPool--;
+    sfxPoint();
     document.getElementById('sv-'+i).textContent = stats[i].value;
     document.getElementById('pt-pool').textContent = pointPool;
     buildRadar(); saveState(); checkPlayerRankUp();
@@ -1267,7 +1427,7 @@
     if(lastResetDate === today) return false;
     const allDone = quests.length>0 && quests.every(q=>q.done);
     history[lastResetDate] = allDone;
-    if(allDone){ streak++; if(streak > longestStreak) longestStreak = streak; addPoints(2); } else { streak = 0; }
+    if(allDone){ streak++; if(streak > longestStreak) longestStreak = streak; addPoints(2); sfxDayComplete(); } else { streak = 0; }
     quests.forEach(q=>{ q.done=false; q.counted=false; });
     DAY_KEYS.forEach(d=>routines[d].forEach(item=>{ item.done=false; item.counted=false; }));
     lastResetDate = today;
@@ -1283,6 +1443,7 @@
   // ---- World Tree image viewer (wt-prefixed, self-contained) ----
   let wtBound = false;
   function wtSelect(el){
+    sfxTreeTap();
     document.querySelectorAll('.wt-hotspot').forEach(h=>h.classList.remove('wt-active'));
     el.classList.add('wt-active');
     document.getElementById('wt-info-title').textContent = el.dataset.name;
@@ -1337,11 +1498,15 @@
     }
   }
   document.addEventListener('click', (e)=>{
+    if(bgMusicOn && !bgMusicStarted) bgMusicInit();
     if(e.target.closest('.err-window')) return;
     if(e.target.closest('.wipe-modal')){ if(errIsInteractive(e.target)) sfxClick(); return; }
     if(errIsInteractive(e.target)){
       errClickCount = 0;
-      if(!e.target.closest('.checkbox')) sfxClick();
+      const oc = e.target.getAttribute('onclick') || '';
+      const hasOwnSound = e.target.closest('.checkbox') || e.target.closest('.wt-hotspot') ||
+        /addPoint|toggleBossDraft|toggleRoutineBossDraft|toggleTheme/.test(oc);
+      if(!hasOwnSound) sfxClick();
       return;
     }
     errClickCount++;
@@ -1352,7 +1517,7 @@
   function lsGet(key){ try{ return window.localStorage.getItem(key); }catch(e){ return null; } }
   function applyTheme(theme){
     const btn = document.getElementById('theme-toggle');
-    const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', theme==='light' ? '#4a3417' : '#000000');
+    const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', theme==='light' ? '#4a3417' : '#010516');
     if(theme === 'light'){
       document.documentElement.setAttribute('data-theme','light');
       if(btn){ btn.textContent = '◑'; btn.setAttribute('data-tip','Darkness'); }
@@ -1365,6 +1530,7 @@
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const next = isLight ? 'dark' : 'light';
     applyTheme(next);
+    sfxTheme();
     lsSet('appTheme', next);
   }
   function lsSet(key,val){ try{ window.localStorage.setItem(key,val); }catch(e){} }
@@ -1509,6 +1675,9 @@
   // ---- boot ----
   function init(){
     applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    const musicPref = lsGet('bgMusic');
+    bgMusicOn = musicPref === null ? true : musicPref === '1';
+    const musicBtn = document.getElementById('music-toggle'); if(musicBtn) musicBtn.classList.toggle('on', bgMusicOn);
     currentProfileKey = lsGet('shadowLastProfile');
     const hadSave = currentProfileKey ? loadState(currentProfileKey) : false;
     buildStatRows(); buildRadar(); buildQuestList(); buildQuestManageList();
