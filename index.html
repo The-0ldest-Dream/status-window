@@ -500,6 +500,34 @@
   font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:.06em;cursor:pointer}
 .av-row button:hover{border-color:var(--gold)}
 .av-row .av-save{border-color:var(--gold);background:rgba(var(--accent-rgb),.16)}
+
+/* quest types, System alerts, hunter card */
+.field select{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--gold-dim);color:var(--cream);padding:10px;font:inherit}
+.field select option{background:#000;color:var(--cream)}
+.q-ctl{display:inline-flex;gap:8px;align-items:center}
+.q-btn{position:relative;width:32px;height:30px;padding:0;border:1px solid var(--gold);background:transparent;color:var(--gold-light);font:600 .8rem 'Orbitron',sans-serif;cursor:pointer}
+.q-btn::after{content:'';position:absolute;inset:-5px}
+.q-btn.run{background:rgba(var(--accent-rgb),.28)}
+.sys-clock{margin:0;font:600 .62rem 'Orbitron',sans-serif;letter-spacing:.16em;color:var(--muted)}
+.sys-clock b{font-size:.95rem;color:var(--gold-light)}
+.sys-win{display:none;position:fixed;top:11%;left:50%;transform:translateX(-50%);z-index:560;width:min(90vw,430px);padding:14px 18px 16px;
+  background:rgba(0,0,0,.8);border:1px solid var(--gold);cursor:pointer;backdrop-filter:blur(6px);
+  box-shadow:0 0 22px rgba(var(--accent-rgb),.45),inset 0 0 24px rgba(var(--accent-rgb),.12);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.sys-win.show{display:block;animation:sysIn .28s ease-out}
+.sys-win.warn{border-color:#ff3355;box-shadow:0 0 22px rgba(255,0,51,.5),inset 0 0 24px rgba(255,0,51,.12)}
+.sys-h{display:flex;align-items:center;gap:10px;font:600 .62rem 'Orbitron',sans-serif;letter-spacing:.2em;color:var(--gold-light)}
+.sys-h i{flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.sys-t{margin:10px 0 8px;text-align:center;font:700 .95rem 'Orbitron',sans-serif;letter-spacing:.08em;color:var(--cream)}
+.sys-win.warn .sys-h,.sys-win.warn .sys-t{color:#ff6b83}
+.sys-win p{margin:4px 0;font-size:.88rem;color:var(--muted);opacity:0;animation:sysLine .4s ease-out forwards}
+@keyframes sysIn{from{opacity:0;transform:translateX(-50%) scaleY(.2)}to{opacity:1;transform:translateX(-50%) scaleY(1)}}
+@keyframes sysLine{to{opacity:1}}
+.card-btn{position:absolute;top:4px;left:6px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);
+  background:rgba(var(--accent-rgb),.08);color:var(--gold-light);font-size:1.1rem;cursor:pointer;box-shadow:0 0 10px rgba(var(--accent-rgb),.3)}
+.card-stage{position:relative;height:min(62vh,620px);border:1px solid var(--gold-dim);background:#050404;overflow:hidden}
+.card-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050404}
+.card-note{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
 /* ===== LANDSCAPE (laptop / desktop): multi-pane windows ===== */
 @media (min-width:821px) and (min-aspect-ratio:11/10){
   .scene .card,#page-tree.card,#page-status.card{padding:10px 14px}
@@ -612,6 +640,7 @@
     </section>
 
     <section id="page-status" class="card">
+      <button class="card-btn" onclick="showPage('card')" aria-label="Hunter card">◈</button>
       <button class="avatar sm" id="avatar-status" onclick="showPage('setup')" aria-label="Edit profile"><img alt=""><svg class="avatar-ph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
       <h1 class="title">Status</h1>
       <div class="dash-grid">
@@ -671,6 +700,8 @@
         <p class="quest-quote">[Daily Quest: Strength Training has arrived.]</p>
         <h2 class="goal-title">GOAL</h2>
         <div class="quest-list" id="quest-list"></div>
+        <p class="sys-clock">TIME LEFT &nbsp;<b id="sys-timer">--:--:--</b></p>
+        <button class="boss-toggle" id="sys-scale" onclick="toggleSysOpt('scale')"></button>
         <p class="warning-box"><b>WARNING</b>: Failure to complete the daily quest will result in an appropriate penalty.</p>
         <details class="debug-box" id="debug-box"><summary>Debug tools</summary><button class="fail-btn" onclick="triggerPenalty()">⚠ Fail Daily Quest / Trigger Timeout</button></details>
       </div>
@@ -688,6 +719,7 @@
           <div class="field"><label>Unit (optional)</label><input id="nq-unit" type="text" placeholder="km, pages..."></div>
         </div>
         <div class="field"><label>Category</label><input id="nq-cat" type="text" placeholder="e.g. Agility, Skills, or Body / Mind..."></div>
+        <div class="field"><label>Type</label><select id="nq-mode"><option value="check">Checkbox</option><option value="count">Counter (+ / −)</option><option value="timer">Timer (target in minutes)</option></select></div>
         <button class="boss-toggle" id="nq-boss" onclick="toggleBossDraft()">⚔ Mark as Boss Quest</button>
         <button class="generate-btn" onclick="addQuest()" style="margin-top:14px;">Add Quest</button>
         <h3 class="stats-heading">Manage Quests</h3>
@@ -782,6 +814,16 @@
       </div>
     </section>
 
+    <section id="page-card" class="card">
+      <div class="theme-blue">
+        <div class="quest-header">
+          <button class="icon-circle" onclick="showPage('status')" aria-label="Back to status">←</button>
+          <div class="quest-title-box">HUNTER CARD</div>
+        </div>
+        <div class="card-stage" id="card-stage"></div>
+        <p class="card-note">The Ashen One &middot; drag to rotate, double-tap to flip. Needs <b>ashen-one.html</b> beside this file and an internet connection.</p>
+      </div>
+    </section>
     <section id="page-notif" class="card">
       <div class="theme-blue">
         <div class="quest-header">
@@ -814,7 +856,7 @@
           <div class="notif-item"><b>Export / Import</b><p>Save your data as a file on the Streak page, or load it back in later.</p></div>
           <div class="notif-item"><b>Monthly Recap &amp; Total Stats</b><p>Tap STRENGTH on the pentagon. A line chart of your combined stat total (last 14 days, drops to zero after each rank-up), plus quests done, days fully completed, distance run, points earned and your streaks for any month — use ‹ › to browse.</p></div>
           <div class="notif-item"><b>Sounds</b><p>Distinct tones play for taps, point spends, quest and routine completion, boss-mode toggles, theme switches, rank-ups, a finished day, penalties, glitches and tree taps.</p></div>
-          <div class="notif-item"><b>Music</b><p>The note icon, top-left, toggles a soft ambient background loop on or off. Your choice is remembered next time.</p></div>
+          <div class="notif-item"><b>Music</b><p>The note icon, top-left, toggles a calm ambient loop built around a ~16 Hz beta-wave binaural beat on or off (best with stereo headphones; on speakers it is a soft pulse). Your choice is remembered next time.</p></div>
           <div class="notif-item"><b>Erase data</b><p>The trash icon at the top-left of Create Status wipes everything (all profiles) after a warning. It cannot be undone.</p></div>
           <div class="notif-item"><b>Install as an app</b><p>When this page is hosted on https or localhost, your browser shows an Install button. Installed, it appears as &quot;System&quot; with a dark icon.</p></div>
           <div class="notif-item"><b>Name + Age</b><p>These work like a login. Change either one to start a fresh character, or re-enter an old name and age to restore that profile.</p></div>
@@ -849,7 +891,7 @@
   </div>
 
 <script>
-  const PAGES = ['setup','status','quest','penalty','notif','help','streak','quest-create','stat-wealth','stat-skills','stat-knowledge','tree','recap','routine'];
+  const PAGES = ['setup','status','quest','penalty','notif','help','streak','quest-create','stat-wealth','stat-skills','stat-knowledge','tree','recap','routine','card'];
   let currentPage = 'setup';
   let previousPage = 'status';
   let pointPool = 10;
@@ -874,13 +916,15 @@
     if(name !== 'penalty') clearInterval(countdownInterval);
     if(name === 'quest-create') buildQuestManageList();
     if(name === 'routine'){ routineDay = DAY_KEYS[new Date().getDay()]; buildRoutineDay(); }
+    if(name === 'card') mountCard(); else unmountCard();
+    if(name === 'quest') sysSync();
     if(name === 'tree') drawTree();
     if(name === 'streak'){ viewedYear = new Date().getFullYear(); buildHeatmap(); drawRunChart(); drawGrowthChart(); document.getElementById('streak-num').textContent = streak; }
     if(name === 'recap'){ const c = currentYM(); recapY = c.y; recapM = c.m; buildRecap(); drawGrowthChart(); }
   }
   function openNotif(){
     previousPage = currentPage==='notif' ? previousPage : currentPage;
-    buildNotifList();
+    buildNotifList(); sysLogRender();
     showPage('notif');
   }
   function closeNotif(){ showPage(previousPage); }
@@ -900,8 +944,8 @@
       <div class="quest-item ${q.done?'done':''} ${q.boss?'boss':''}" data-index="${i}">
         <span class="quest-name">${q.name}${q.boss?' <b>BOSS</b>':''}</span>
         <span class="quest-progress">
-          <span class="quest-value" id="qv-${i}">[${q.done?q.target:0}/${q.target}${q.unit}]</span>
-          <span class="checkbox ${q.done?'checked':''}" role="checkbox" aria-checked="${q.done}" tabindex="0" data-index="${i}"></span>
+          <span class="quest-value" id="qv-${i}">${qVal(q,i)}</span>
+          ${qCtl(q,i)}
         </span>
       </div>`).join('');
     wrap.querySelectorAll('.checkbox').forEach(cb=>{
@@ -909,6 +953,7 @@
       cb.addEventListener('click', ()=>toggleCheck(i));
       cb.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleCheck(i); } });
     });
+    wrap.querySelectorAll('.q-btn').forEach(b=>b.addEventListener('click',()=>qAct(+b.dataset.i,b.dataset.a)));
   }
   function isRunningQuest(name){ return /run|jog/i.test(name); }
   function pentagonFromCategory(category){
@@ -951,8 +996,9 @@
   function sfxDayComplete(){ sfxTone(659, 0.18, 'sine', 0.09, 0); sfxTone(880, 0.22, 'sine', 0.08, 0.1); }
   function sfxTreeTap(){ sfxTone(392, 0.22, 'sine', 0.08, 0, 523); }
 
-  // ---- background music: synthesized ambient drone (swap for a real track later by changing this function) ----
+  // ---- background music: synthesized beta-wave (binaural ~16 Hz) ambient bed (swap for a real track later by changing this function) ----
   let bgMusicOn = true, bgMusicStarted = false, bgMusicCtx = null, bgMusicGain = null;
+  const BG_LEVEL = 0.65;   // master level of the music bed (limited + low-passed, so it stays smooth)
   function bgMusicInit(){
     if(bgMusicStarted) return;
     bgMusicStarted = true;
@@ -961,38 +1007,41 @@
       bgMusicCtx = ctx;
       bgMusicGain = ctx.createGain();
       bgMusicGain.gain.value = 0.0001;
-      bgMusicGain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 3);
-      bgMusicGain.connect(ctx.destination);
-
-      const d1 = ctx.createOscillator(), d2 = ctx.createOscillator();
-      d1.type = 'sine'; d2.type = 'sine';
-      d1.frequency.value = 110; d2.frequency.value = 110.6;
-      const droneGain = ctx.createGain(); droneGain.gain.value = 0.55;
-      d1.connect(droneGain); d2.connect(droneGain); droneGain.connect(bgMusicGain);
-
-      const pad = ctx.createOscillator();
-      pad.type = 'triangle'; pad.frequency.value = 330;
-      const padGain = ctx.createGain(); padGain.gain.value = 0.22;
-      pad.connect(padGain); padGain.connect(bgMusicGain);
-
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.08;
-      const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.16;
-      lfo.connect(lfoGain); lfoGain.connect(padGain.gain);
-
-      const shimmer = ctx.createOscillator();
-      shimmer.type = 'sine'; shimmer.frequency.value = 660;
-      const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1200;
-      const shimmerGain = ctx.createGain(); shimmerGain.gain.value = 0.05;
-      shimmer.connect(filt); filt.connect(shimmerGain); shimmerGain.connect(bgMusicGain);
-
-      [d1,d2,pad,lfo,shimmer].forEach(o=>o.start());
+      bgMusicGain.gain.exponentialRampToValueAtTime(BG_LEVEL, ctx.currentTime + 4);
+      // soft limiter + warm low-pass: loud enough for 20-30% device volume without ever getting harsh
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -22; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = 0.03; comp.release.value = 0.4;
+      const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 2200; warm.Q.value = 0.5;
+      warm.connect(comp); comp.connect(bgMusicGain); bgMusicGain.connect(ctx.destination);
+      const all = [];
+      const osc = (f, g, dest, input)=>{ const o = ctx.createOscillator(), a = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f; a.gain.value = g; o.connect(a); a.connect(dest, 0, input||0); all.push(o); return o; };
+      // Beta binaural beat: left ear 220 Hz, right ear 236 Hz = 16 Hz, drifting slowly between ~13.5 and ~18.5 Hz.
+      // (An octave layer at 440/456 Hz keeps it audible on small speakers.)
+      const merger = ctx.createChannelMerger(2); merger.connect(warm);
+      osc(220, 0.28, merger, 0); const r1 = osc(236, 0.28, merger, 1);
+      osc(440, 0.10, merger, 0); const r2 = osc(456, 0.10, merger, 1);
+      const drift = ctx.createOscillator(); drift.frequency.value = 0.03; all.push(drift);
+      const dg = ctx.createGain(); dg.gain.value = 2.5; drift.connect(dg); dg.connect(r1.frequency); dg.connect(r2.frequency);
+      // warm A-minor pad that slowly "breathes"
+      const breathe = ctx.createGain(); breathe.gain.value = 0.7; breathe.connect(warm);
+      const bl = ctx.createOscillator(); bl.frequency.value = 0.07; all.push(bl);
+      const bd = ctx.createGain(); bd.gain.value = 0.3; bl.connect(bd); bd.connect(breathe.gain);
+      [110, 261.63, 329.63, 440].forEach(f=>{ osc(f, 0.05, breathe); osc(f*1.002, 0.05, breathe); });
+      // very soft rain-like noise wash
+      const nb = ctx.createBuffer(1, ctx.sampleRate*3, ctx.sampleRate), nd = nb.getChannelData(0);
+      for(let i=0;i<nd.length;i++) nd[i] = Math.random()*2-1;
+      const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+      const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 800;
+      const ng = ctx.createGain(); ng.gain.value = 0.035; ns.connect(nf); nf.connect(ng); ng.connect(warm);
+      all.forEach(o=>o.start()); ns.start();
     }catch(e){}
   }
   function bgMusicSetOn(on){
     bgMusicOn = on;
     if(on){
       bgMusicInit();
-      if(bgMusicGain) bgMusicGain.gain.setTargetAtTime(0.045, bgMusicCtx.currentTime, 0.8);
+      if(bgMusicGain) bgMusicGain.gain.setTargetAtTime(BG_LEVEL, bgMusicCtx.currentTime, 0.8);
     } else if(bgMusicGain){
       bgMusicGain.gain.setTargetAtTime(0.0001, bgMusicCtx.currentTime, 0.5);
     }
@@ -1042,6 +1091,7 @@
       q.counted = true;
     }
     recalcTodayQuestsDone();
+    if(q.done && quests.every(x=>x.done)) sysAlert('DAILY QUEST COMPLETE',['All quests cleared.','Rewards are granted at the next reset.'],'ok');
     if(q.isRunLog){ recalcTodayRun(); }
     buildQuestList();
     saveState();
@@ -1056,7 +1106,8 @@
     const pentagonCat = pentagonFromCategory(category);
     const statLink = running ? 'AGILITY' : pentagonCat;
     const logKey = {WEALTH:'wealth', SKILLS:'skills', KNOWLEDGE:'knowledge'}[statLink] || null;
-    quests.push({name, target, unit, category, boss:newQuestBoss,
+    const mode=(document.getElementById('nq-mode')||{}).value||'check';
+    quests.push({name, target, unit: mode==='timer'?'min':unit, mode, progress:0, runStart:null, category, boss:newQuestBoss,
       statLink, isRunLog: running, logKey, done:false, counted:false});
     document.getElementById('nq-name').value = '';
     document.getElementById('nq-target').value = '';
@@ -1476,7 +1527,8 @@
     const allDone = quests.length>0 && quests.every(q=>q.done);
     history[lastResetDate] = allDone;
     if(allDone){ streak++; if(streak > longestStreak) longestStreak = streak; addPoints(2); sfxDayComplete(); } else { streak = 0; }
-    quests.forEach(q=>{ q.done=false; q.counted=false; });
+    quests.forEach(q=>{ q.done=false; q.counted=false; q.progress=0; q.runStart=null; });
+    if(allDone && sysOpt('scale') && streak>0 && streak%3===0){ let n=0; quests.forEach(q=>{ if(!q.boss && q.target>=10){ q.target=Math.ceil(q.target*1.1); n++; } }); if(n) sysAlert('DIFFICULTY INCREASED',['Streak: '+streak+' days','Quest targets raised by 10%.'],'ok'); }
     DAY_KEYS.forEach(d=>routines[d].forEach(item=>{ item.done=false; item.counted=false; }));
     lastResetDate = today;
     buildQuestList(); buildHeatmap();
@@ -1548,7 +1600,7 @@
   document.addEventListener('click', (e)=>{
     if(bgMusicOn && !bgMusicStarted) bgMusicInit();
     if(e.target.closest('.err-window')) return;
-    if(e.target.closest('.wipe-modal, .avatar-modal')){ if(errIsInteractive(e.target)) sfxClick(); return; }
+    if(e.target.closest('.wipe-modal, .avatar-modal, .sys-win')){ if(errIsInteractive(e.target)) sfxClick(); return; }
     if(errIsInteractive(e.target)){
       errClickCount = 0;
       const oc = e.target.getAttribute('onclick') || '';
@@ -1765,7 +1817,7 @@
     const pair=(a,c,u,x)=>pl(L(a),c,u,x)+pl(Rr(a),c,u,x);
     const ring=(a,c,u)=>{ const P=L(a), Q=Rr(a).slice(1,-1).reverse();
       return `<path class="${c}" style="stroke-width:${sw(u)}px" d="M${P.map(f).join('L')}L${Q.map(f).join('L')}Z"/>`; };
-    const outer=[[972.5,62],[812,62],[742,14],[535,14],[525,0],[98,0],[90,14],[55,14],[0,48],[0,290],[14,322],[28,330],[28,535],[10,566],[10,880],[40,925],[298,925],[322,888],[740,888],[815,872],[972.5,872]];
+    const outer=[[972.5,14],[535,14],[525,0],[98,0],[90,14],[55,14],[0,48],[0,290],[14,322],[28,330],[28,535],[10,566],[10,880],[40,925],[298,925],[322,888],[972.5,888]];
     const inner=[[972.5,72],[78,72],[40,100],[40,834],[78,862],[972.5,862]];
     let hat=''; for(let i=0;i<8;i++){ const x=135+i*19; hat+=pair([[x,13],[x+11,2]],'e2',2.6); }
     const dash='stroke-dasharray:'+(9*s).toFixed(1)+' '+(7*s).toFixed(1);
@@ -1773,12 +1825,10 @@
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
     svg.innerHTML =
       '<defs><radialGradient id="hg"><stop offset="0" style="stop-color:var(--gold-light);stop-opacity:.55"/><stop offset=".4" style="stop-color:var(--gold);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></radialGradient></defs>'+
-      gl(w/2,my(66),210*s,26*s)+gl(w/2,my(872),200*s,22*s)+
       gl(mx(24),my(34),50*s,50*s)+gl(w-mx(24),my(34),50*s,50*s)+gl(mx(24),my(905),50*s,50*s)+gl(w-mx(24),my(905),50*s,50*s)+
       ring(inner,'e3',1.4)+ring(outer,'e1',3.5)+
       pair([[98,5],[525,5]],'e2',7)+pair([[3,52],[3,288]],'e2',6)+pair([[12,590],[12,878]],'e2',6)+
       pair([[62,919],[298,919]],'e2',5)+pair([[326,883],[740,883]],'e2',5)+hat+
-      pl([[mx(812),my(64)],[w-mx(812),my(64)]],'e4',4)+pl([[mx(830),my(868)],[w-mx(830),my(868)]],'e4',3)+
       pair([[560,892],[775,892]],'e4',4,dash);
     const st=sc.style, dockB=h-my(862)+8;
     st.setProperty('--padx',Math.round(40*s+10)+'px');
@@ -1842,6 +1892,72 @@
     crop.addEventListener('pointerup',end); crop.addEventListener('pointercancel',end);
     crop.addEventListener('wheel',e=>{ if(!avDraft) return; e.preventDefault(); avDraft.z=Math.max(1,Math.min(4,avDraft.z-e.deltaY*0.002)); avRefresh(); },{passive:false});
   })();
+
+  // ---- quest types: checkbox, counter (+/-), timer ----
+  function fmtT(s,h){ s=Math.floor(s); const H=Math.floor(s/3600), M=Math.floor(s%3600/60), S=s%60, p=n=>String(n).padStart(2,'0'); return (h||H) ? p(H)+':'+p(M)+':'+p(S) : p(M)+':'+p(S); }
+  function qElapsed(q){ return (q.progress||0) + (q.runStart ? (Date.now()-q.runStart)/1000 : 0); }
+  function qStep(q){ return q.step || (q.target>=50 ? 10 : q.target>=20 ? 5 : 1); }
+  function qVal(q,i){
+    if(q.mode==='count') return '['+(q.progress||0)+'/'+q.target+q.unit+']';
+    if(q.mode==='timer') return '['+fmtT(q.done ? q.target*60 : qElapsed(q))+' / '+q.target+' min]';
+    return '['+(q.done?q.target:0)+'/'+q.target+q.unit+']';
+  }
+  function qCtl(q,i){
+    if(q.mode==='count') return '<span class="q-ctl"><button class="q-btn" data-i="'+i+'" data-a="dec" aria-label="Decrease">−</button><button class="q-btn" data-i="'+i+'" data-a="inc" aria-label="Increase">+</button></span>';
+    if(q.mode==='timer') return '<span class="q-ctl"><button class="q-btn'+(q.runStart?' run':'')+'" data-i="'+i+'" data-a="tog" aria-label="Start or pause">'+(q.runStart?'❚❚':'▶')+'</button><button class="q-btn" data-i="'+i+'" data-a="rst" aria-label="Reset timer">↺</button></span>';
+    return '<span class="checkbox '+(q.done?'checked':'')+'" role="checkbox" aria-checked="'+q.done+'" tabindex="0" data-index="'+i+'"></span>';
+  }
+  function qAct(i,a){
+    const q=quests[i]; sfxClick();
+    if(q.mode==='count'){
+      q.progress=Math.max(0,Math.min(q.target,(q.progress||0)+(a==='inc'?1:-1)*qStep(q)));
+      if(q.progress>=q.target && !q.done){ toggleCheck(i); return; }
+      if(q.progress<q.target && q.done){ q.done=false; recalcTodayQuestsDone(); }
+    } else if(q.mode==='timer'){
+      if(a==='tog'){ if(q.runStart){ q.progress=qElapsed(q); q.runStart=null; } else if(!q.done){ q.runStart=Date.now(); } }
+      if(a==='rst'){ q.progress=0; q.runStart=null; if(q.done){ q.done=false; recalcTodayQuestsDone(); } }
+    }
+    buildQuestList(); saveState();
+  }
+
+  // ---- the System: alerts, countdown, automatic warnings, daily arrival ----
+  const sysWarned={}; let sysEl=null, sysT=0, sysArr='', sysLog=[];
+  try{ sysLog=JSON.parse(localStorage.getItem('sq_syslog')||'[]'); }catch(e){}
+  function sysOpt(k){ return localStorage.getItem('sq_sys_'+k)!=='0'; }
+  function toggleSysOpt(k){ localStorage.setItem('sq_sys_'+k, sysOpt(k)?'0':'1'); sysSync(); sfxClick(); }
+  function sysSync(){ const b=document.getElementById('sys-scale'); if(b) b.textContent='⚙ Auto-scale difficulty: '+(sysOpt('scale')?'ON':'OFF'); }
+  function sysAlert(title,lines,kind){
+    if(!sysEl){ sysEl=document.createElement('div'); sysEl.addEventListener('click',()=>sysEl.classList.remove('show')); document.body.appendChild(sysEl); }
+    sysEl.className='sys-win show '+(kind||'');
+    sysEl.innerHTML='<div class="sys-h"><span>[ SYSTEM ]</span><i></i></div><div class="sys-t">'+title+'</div>'+lines.map((l,i)=>'<p style="animation-delay:'+(.25+i*.35)+'s">'+l+'</p>').join('');
+    clearTimeout(sysT); sysT=setTimeout(()=>sysEl&&sysEl.classList.remove('show'),7000+lines.length*900);
+    const w=kind==='warn'; sfxTone(w?220:740,.16,'square',.05,0,w?160:1100); sfxTone(w?196:1100,.2,'sine',.05,.12);
+    sysLog.push({t:title,l:lines.join(' · '),w}); sysLog=sysLog.slice(-12);
+    try{ localStorage.setItem('sq_syslog',JSON.stringify(sysLog)); }catch(e){}
+  }
+  function sysLogRender(){
+    const l=document.getElementById('notif-list'); if(!l) return;
+    sysLog.forEach(e=>{ const d=document.createElement('div'); d.className='notif-item'+(e.w?' boss-alert':''); d.innerHTML='<b>[SYSTEM] '+e.t+'</b><p>'+e.l+'</p>'; l.prepend(d); });
+  }
+  function sysTick(){
+    const now=new Date(), left=Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now)/1000));
+    const el=document.getElementById('sys-timer'); if(el) el.textContent=fmtT(left,true);
+    quests.forEach((q,i)=>{ if(q.mode==='timer' && q.runStart){
+      const v=document.getElementById('qv-'+i); if(v) v.textContent=qVal(q,i);
+      if(qElapsed(q)>=q.target*60){ q.progress=q.target*60; q.runStart=null; if(!q.done) toggleCheck(i); }
+    }});
+    if(!currentProfileKey || currentPage==='setup') return;
+    const t=todayStr();
+    if(sysArr!==t){ sysArr=t; const k='sq_arrive_'+currentProfileKey;
+      if(localStorage.getItem(k)!==t){ localStorage.setItem(k,t); if(quests.length) sysAlert('DAILY QUEST HAS ARRIVED',quests.map(q=>q.name+': '+q.target+(q.mode==='timer'?' min':q.unit)).concat(['Failure to complete will result in a penalty.'])); } }
+    if(quests.some(q=>!q.done)){ const s=[600,3600,10800].find(x=>left<=x), k=t+s;
+      if(s && !sysWarned[k]){ sysWarned[k]=1; sysAlert('WARNING',['Time remaining: '+fmtT(left,true),'Incomplete quests: '+quests.filter(q=>!q.done).length,'Failure will result in a penalty.'],'warn'); } }
+  }
+  setInterval(sysTick,1000); sysSync();
+
+  // ---- Hunter card: The Ashen One (loaded only while its window is open) ----
+  function mountCard(){ const st=document.getElementById('card-stage'); if(!st||st.firstChild) return; const f=document.createElement('iframe'); f.title='The Ashen One'; f.src='ashen-one.html'; f.setAttribute('sandbox','allow-scripts'); st.appendChild(f); }
+  function unmountCard(){ const st=document.getElementById('card-stage'); if(st) st.innerHTML=''; }
   // optional offline support: only when served over http(s) and sw.js sits next to this file
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
